@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Optimal Track Gear Calculator</title>
+
+  <!-- PWA Meta -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0077cc">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="GearCalc">
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon.png">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    .container {
+      max-width: 420px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; margin-top: 0; }
+    label { display: block; margin-top: 12px; }
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+    }
+    button {
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      background: #0077cc;
+      color: white;
+      border: none;
+      border-radius: 8px;
+    }
+    .results {
+      margin-top: 20px;
+      background: #eef3f7;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .logo {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .logo img {
+      width: 110px;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LOGO -->
+  <div class="logo">
+    <img src="logo.jpg" alt="Logo">
+  </div>
+
+  <h2>Optimal Track Gear</h2>
+
+  <label>Target Lap Time (s)</label>
+  <input type="number" id="lapTime" value="20">
+
+  <label>Cadence (rpm)</label>
+  <input type="number" id="cadence" value="100">
+
+  <label>Tyre Width (mm)</label>
+  <input type="number" id="tyre" value="23">
+
+  <button onclick="calculate()">Calculate</button>
+
+  <div class="results" id="results"></div>
+
+</div>
+
+<script>
+function calculate() {
+  const lapTime = parseFloat(document.getElementById('lapTime').value);
+  const cadence = parseFloat(document.getElementById('cadence').value);
+  const C2 = parseFloat(document.getElementById('tyre').value);
+
+  // Wheel rollout
+  const diameter_mm = 622 + (2 * C2);
+  const wheel_rollout = diameter_mm * Math.PI / 1000;
+
+  // Speed from lap time
+  const speed_mps = 250 / lapTime;
+  const speed_kmh = speed_mps * 3.6;
+
+  // Required rollout per pedal rev
+  const rollout_per_rev = speed_mps * 60 / cadence;
+
+  // Required gear ratio
+  const gearRatio = rollout_per_rev / wheel_rollout;
+
+  document.getElementById('results').innerHTML = `
+    <strong>Target:</strong><br>
+    Speed: ${speed_kmh.toFixed(2)} km/h<br><br>
+
+    <strong>Required Gear:</strong><br>
+    Gear Ratio: ${gearRatio.toFixed(2)}<br>
+    Rollout per Rev: ${rollout_per_rev.toFixed(2)} m<br><br>
+
+    <strong>Quick Gear Ideas:</strong><br>
+    ${Math.round(gearRatio * 14)} × 14<br>
+    ${Math.round(gearRatio * 15)} × 15<br>
+    ${Math.round(gearRatio * 16)} × 16
+  `;
+}
+
+// Service Worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+
+</body>
+</html>
